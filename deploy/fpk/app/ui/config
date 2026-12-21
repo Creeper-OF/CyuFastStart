@@ -1,8 +1,8 @@
 {
   ".url": {
     "cyufaststart.Application": {
-      "title": "索引优化",
-      "desc": "MP4/MOV 索引无损前置与新增视频实时优化",
+      "title": "格式工坊",
+      "desc": "飞牛原生视频格式与 MP4/MOV 索引无损优化守护",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "",

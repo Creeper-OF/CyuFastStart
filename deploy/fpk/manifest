@@ -1,6 +1,6 @@
 appname                    = cyufaststart
-version                    = 1.1.1
-display_name               = 索引优化
+version                    = 1.1.2
+display_name               = 格式工坊
 desc                       = 飞牛原生 MP4/MOV 视频索引（moov）无损前置守护工具：纯飞牛桌面窗口打开、零端口占用，支持可视化添加监控文件夹（可选含子文件夹），添加即自动扫描修复，日常通过 Linux inotify 0 CPU 实时守护新增视频，内置四重防传输冲突保护与一键扫描漏网之鱼。
 platform                   = x86
 source                     = thirdparty

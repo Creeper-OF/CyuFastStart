@@ -1,4 +1,4 @@
-# 索引优化（CyuFastStart）
+# 格式工坊（CyuFastStart）
 
 面向飞牛 OS（fnOS）的 MP4 / MOV 视频索引（`moov`）无损前置与新增实时守护原生应用（`.fpk`）。
 
