@@ -41,9 +41,11 @@ body {
 }
 .fn-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
 .fn-brand-icon {
-  width: 36px; height: 36px; border-radius: 10px; background: var(--blue); color: #fff;
-  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 10px; background: var(--surface-2);
+  border: 1px solid var(--border); overflow: hidden;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
+.fn-brand-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .fn-brand-name { font-weight: 600; font-size: 15px; }
 .fn-brand-ver { font-size: 12px; color: var(--text-3); }
 

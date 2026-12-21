@@ -15,7 +15,7 @@ import (
 	"cyufaststart/internal/store"
 )
 
-const AppVersion = "v1.1.0"
+const AppVersion = "v1.1.1"
 
 type Server struct {
 	store    *store.Store
