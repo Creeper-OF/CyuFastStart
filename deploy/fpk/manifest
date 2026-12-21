@@ -1,0 +1,17 @@
+appname                    = cyufaststart
+version                    = 1.1.0
+display_name               = 索引优化
+desc                       = 飞牛原生 MP4/MOV 视频索引（moov）无损前置守护工具：纯飞牛桌面窗口打开、零端口占用，支持可视化添加监控文件夹（可选含子文件夹），添加即自动扫描修复，日常通过 Linux inotify 0 CPU 实时守护新增视频，内置四重防传输冲突保护与一键扫描漏网之鱼。
+platform                   = x86
+source                     = thirdparty
+maintainer                 = Creeper-OF
+maintainer_url             = https://github.com/Creeper-OF/CyuFastStart
+distributor                = Creeper-OF
+distributor_url            = https://github.com/Creeper-OF/CyuFastStart
+os_min_version             = 0.8.40
+desktop_uidir              = ui
+desktop_applaunchname      = cyufaststart.Application
+checkport                  = false
+ctl_stop                   = true
+disable_authorization_path = false
+labels                     = 工具,影音,视频

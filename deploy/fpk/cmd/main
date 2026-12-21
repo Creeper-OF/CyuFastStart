@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_BIN="${TRIM_APPDEST}/cyufaststart"
+SOCK_FILE="${TRIM_APPDEST}/app.sock"
+PID_FILE="${TRIM_PKGVAR}/cyufaststart.pid"
+LOG_FILE="${TRIM_PKGVAR}/cyufaststart.log"
+
+is_running() {
+  [[ -f "$PID_FILE" ]] && kill -0 "$(cat "$PID_FILE")" 2>/dev/null
+}
+
+case "${1:-}" in
+  start)
+    mkdir -p "${TRIM_PKGVAR}/data"
+    if is_running; then
+      exit 0
+    fi
+    LANG="C.UTF-8" \
+    CYUFASTSTART_SOCKET="${SOCK_FILE}" \
+    CYUFASTSTART_DATA_DIR="${TRIM_PKGVAR}/data" \
+    nohup "$APP_BIN" >> "$LOG_FILE" 2>&1 &
+    echo $! > "$PID_FILE"
+    sleep 1
+    is_running
+    ;;
+  stop)
+    if is_running; then
+      kill "$(cat "$PID_FILE")" 2>/dev/null || true
+      sleep 1
+    fi
+    rm -f "$PID_FILE" "$SOCK_FILE"
+    exit 0
+    ;;
+  status)
+    if is_running; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|status}" >&2
+    exit 1
+    ;;
+esac

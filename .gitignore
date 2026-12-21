@@ -1,0 +1,8 @@
+# Build artifacts & releases
+releases/*.fpk
+releases/*-linux-*
+deploy/fpk/app/cyufaststart
+deploy/fpk/app.tgz
+*.tmp
+.DS_Store
+Thumbs.db

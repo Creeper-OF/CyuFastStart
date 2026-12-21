@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>索引优化</title>
+  <link rel="stylesheet" href="./app.css" />
+</head>
+<body>
+  <div class="fn-app">
+    <aside class="fn-sidebar">
+      <div class="fn-brand">
+        <div class="fn-brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="12" rx="3"></rect>
+            <path d="M4 11h16"></path>
+            <path d="M12 4v7"></path>
+            <circle cx="8" cy="19" r="1.5"></circle>
+            <circle cx="16" cy="19" r="1.5"></circle>
+            <path d="M8 16v1.5M16 16v1.5"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="fn-brand-name">索引优化</div>
+          <div class="fn-brand-ver" id="verTag">v1.1.0</div>
+        </div>
+      </div>
+
+      <nav class="fn-nav">
+        <button class="fn-nav-item active" data-view="overview">运行概览与日志</button>
+        <button class="fn-nav-item" data-view="folders">监控文件夹 <span class="fn-pill" id="navFolderCnt">0</span></button>
+        <button class="fn-nav-item" data-view="broken">损坏文件 <span class="fn-pill warn-pill hidden" id="navBrokenCnt">0</span></button>
+        <button class="fn-nav-item" data-view="history">处理记录</button>
+        <button class="fn-nav-item" data-view="settings">参数设置</button>
+      </nav>
+
+      <div class="fn-side-foot">
+        <div class="fn-dot-row"><span class="dot" id="sideDot"></span><span id="sideStateText">检测中...</span></div>
+        <div class="fn-side-meta" id="sideWatchMeta">已监听 0 个目录</div>
+        <button class="fn-theme-btn" id="btnThemeToggle" title="切换浅色 / 深色主题">🌙 切换深色</button>
+      </div>
+    </aside>
+
+    <main class="fn-main">
+      <!-- View 1: Overview & Logs -->
+      <section class="fn-view active" id="view-overview">
+        <div class="fn-header">
+          <div>
+            <h1>运行概览</h1>
+            <p class="fn-sub">MP4/MOV 索引（moov）无损前置 · 传输防冲突保护 · 0 CPU 休眠监听</p>
+          </div>
+          <div class="fn-actions">
+            <button class="fn-btn fn-btn-default" id="btnScanAll">扫描漏网之鱼</button>
+            <button class="fn-btn fn-btn-danger hidden" id="btnStopScan">停止扫描</button>
+            <button class="fn-btn fn-btn-primary" id="btnToggleService">启动守护</button>
+          </div>
+        </div>
+
+        <div class="fn-stats">
+          <div class="fn-card stat"><div class="stat-k">已修复秒播</div><div class="stat-v blue" id="stFixed">0</div></div>
+          <div class="fn-card stat"><div class="stat-k">本身已优化</div><div class="stat-v green" id="stSkipped">0</div></div>
+          <div class="fn-card stat"><div class="stat-k">待处理队列</div><div class="stat-v" id="stQueue">0</div></div>
+          <div class="fn-card stat clickable" id="cardBroken" title="点击查看当前损坏文件清单">
+            <div class="stat-k">当前损坏文件 ↗</div>
+            <div class="stat-v warn" id="stBroken">0</div>
+          </div>
+        </div>
+
+        <div class="fn-card fn-active-bar hidden" id="activeBar">
+          <div class="fn-spinner"></div>
+          <div class="fn-active-info">
+            <div class="fn-active-title" id="activeTitle">正在无损前置索引...</div>
+            <div class="fn-active-sub" id="activeSub"></div>
+          </div>
+        </div>
+
+        <div class="fn-card fn-log-card">
+          <div class="fn-card-head">
+            <div class="fn-card-title">实时运行日志</div>
+            <div class="fn-chips" id="logFilters">
+              <button class="fn-chip active" data-level="all">全部</button>
+              <button class="fn-chip" data-level="ok">成功</button>
+              <button class="fn-chip" data-level="warn">警告</button>
+              <button class="fn-chip" data-level="error">错误</button>
+            </div>
+          </div>
+          <div class="fn-log-list" id="logList"></div>
+        </div>
+      </section>
+
+      <!-- View 2: Folders -->
+      <section class="fn-view" id="view-folders">
+        <div class="fn-header">
+          <div>
+            <h1>监控文件夹</h1>
+            <p class="fn-sub">添加文件夹后自动扫描并无损前置索引，日常由内核 inotify 实时守护新增视频</p>
+          </div>
+          <button class="fn-btn fn-btn-primary" id="btnOpenPicker">+ 添加文件夹</button>
+        </div>
+        <div class="fn-card"><div id="folderList" class="fn-list"></div></div>
+      </section>
+
+      <!-- View 3: Broken Files -->
+      <section class="fn-view" id="view-broken">
+        <div class="fn-header">
+          <div>
+            <h1>当前损坏文件</h1>
+            <p class="fn-sub">实时核对磁盘状态：删掉损坏视频后计数立即归零，程序绝不擅自删除原文件</p>
+          </div>
+          <button class="fn-btn fn-btn-default" id="btnRefreshBroken">刷新检测</button>
+        </div>
+        <div class="fn-card"><div id="brokenList" class="fn-list"></div></div>
+      </section>
+
+      <!-- View 4: History -->
+      <section class="fn-view" id="view-history">
+        <div class="fn-header">
+          <div>
+            <h1>处理记录</h1>
+            <p class="fn-sub">已修复视频均保留原修改时间与权限</p>
+          </div>
+          <div class="fn-actions">
+            <div class="fn-chips" id="histFilters">
+              <button class="fn-chip active" data-act="all">全部</button>
+              <button class="fn-chip" data-act="fixed">已修复</button>
+              <button class="fn-chip" data-act="error">失败</button>
+            </div>
+            <button class="fn-btn fn-btn-default fn-btn-sm" id="btnClearHist">清空记录</button>
+          </div>
+        </div>
+        <div class="fn-card"><div id="historyList" class="fn-list"></div></div>
+      </section>
+
+      <!-- View 5: Settings -->
+      <section class="fn-view" id="view-settings">
+        <div class="fn-header">
+          <div>
+            <h1>参数设置</h1>
+            <p class="fn-sub">调整防传输冲突等待时间、目标视频后缀与系统目录排除规则</p>
+          </div>
+          <button class="fn-btn fn-btn-primary" id="btnSaveConfig">保存设置</button>
+        </div>
+        <div class="fn-card fn-form">
+          <div class="fn-field">
+            <label>防传输冲突静默等待（秒）</label>
+            <input type="number" id="cfgDebounce" min="3" max="300" />
+            <div class="fn-help">收到写入完成事件后等待该时长，确认大小与修改时间均无变化且无进程写锁才开始处理（建议 15 秒）</div>
+          </div>
+          <div class="fn-field">
+            <label>最低保留磁盘空间（GB）</label>
+            <input type="number" id="cfgMinFree" min="1" max="500" />
+            <div class="fn-help">目标盘剩余空间低于「文件大小 × 1.2 + 保留空间」时自动跳过，防止爆盘</div>
+          </div>
+          <div class="fn-field">
+            <label>处理的视频扩展名（逗号分隔）</label>
+            <input type="text" id="cfgExts" placeholder=".mp4, .mov, .m4v" />
+          </div>
+          <div class="fn-field">
+            <label>递归时自动排除的目录名（逗号分隔）</label>
+            <textarea id="cfgExcludes" rows="3"></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Folder Picker Modal -->
+  <div class="fn-modal-mask hidden" id="pickerModal">
+    <div class="fn-modal">
+      <div class="fn-modal-head">
+        <div class="fn-modal-title">选择要监控的文件夹</div>
+        <button class="fn-icon-btn" id="btnClosePicker">✕</button>
+      </div>
+      <div class="fn-picker-bar">
+        <button class="fn-btn fn-btn-default fn-btn-sm" id="btnPickerUp">上一级</button>
+        <input type="text" id="pickerPath" class="fn-path-input" placeholder="/vol2/..." />
+      </div>
+      <div class="fn-picker-list" id="pickerList"></div>
+      <div class="fn-modal-foot">
+        <label class="fn-check"><input type="checkbox" id="pickerRecursive" checked /> 包含子文件夹（并自动监听新建子目录）</label>
+        <div class="fn-actions">
+          <button class="fn-btn fn-btn-default" id="btnCancelPicker">取消</button>
+          <button class="fn-btn fn-btn-primary" id="btnConfirmPicker">添加并立即扫描</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fn-toast hidden" id="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
